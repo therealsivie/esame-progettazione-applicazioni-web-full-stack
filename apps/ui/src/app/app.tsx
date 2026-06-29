@@ -15,6 +15,7 @@ import { EditAuthorPage } from '../features/authors/edit-author.page';
 import { CategoriesPage } from '../features/categories/categories.page';
 import { CreateCategoryPage } from '../features/categories/create-category.page';
 import { EditCategoryPage } from '../features/categories/edit-category.page';
+import { UsersPage } from '../features/users/users.page';
 
 export function App() {
   return (
@@ -39,8 +40,15 @@ export function App() {
         <Route path="/categories" element={<CategoriesPage />} />
         <Route path="/categories/new" element={<CreateCategoryPage />} />
         <Route path="/categories/:id/edit" element={<EditCategoryPage />} />
+        {/*
+          Accesso solo-admin garantito dal backend con RolesGuard che in caso ritorna 403.
+          In futuro si potrebbe aggiungere un <AdminRoute> che verifica
+          user.role === 'ADMIN' e reindirizza i non-admin verso /books
+          per migliorare la UX, evitando che vedano un errore 403 al caricamento.
+        */}
+        <Route path="/users" element={<UsersPage />} />
       </Route>
-      
+
       <Route path="/home-module" element={<HomeModulePage />} />
       <Route path="/home-tailwind" element={<HomeTailwindPage />} />
       <Route path="/home-bootstrap" element={<HomeBootstrapPage />} />

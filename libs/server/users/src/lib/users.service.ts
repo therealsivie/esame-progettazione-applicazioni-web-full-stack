@@ -1,9 +1,10 @@
-import { Injectable, NotFoundException, ConflictException } from '@nestjs/common';
+import { Injectable, NotFoundException, ConflictException, ForbiddenException } from '@nestjs/common';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { UsersRepository } from './users.repository';
 import { UserEntity } from './user.entity';
 import { UserRole } from './dto/user-role.enum';
+import { UserListItem } from './interfaces/user-list-item.interface';
 import * as bcrypt from 'bcrypt';
 
 @Injectable()
@@ -28,14 +29,19 @@ export class ServerUsersService {
         return user;
     }
 
-    async getUsers(role?: UserRole): Promise<UserEntity[]> {
+    async getUsers(role?: UserRole): Promise<UserListItem[]> {
         const users = await this.usersRepository.findAll(role);
-        
-        if(role && users.length===0)
-        {
+
+        if (role && users.length === 0) {
             throw new NotFoundException(`No users found with role ${role}`);
         }
-        return users;
+
+        return users.map((user) => ({
+            id: user.id,
+            name: user.name,
+            email: user.email,
+            role: user.role,
+        }));
     }
 
     async create(dto: CreateUserDto): Promise<UserEntity> {
@@ -67,7 +73,11 @@ export class ServerUsersService {
         return updated;
     }
 
-    async removeUser(id: number): Promise<void> {
+    async removeUser(id: number, currentUserId: number): Promise<void> {
+        if (id === currentUserId) {
+            throw new ForbiddenException('You cannot delete your own account');
+        }
+
         const deleted = await this.usersRepository.deleteOne(id);
         if (!deleted) {
             throw new NotFoundException(`User with id ${id} not found`);

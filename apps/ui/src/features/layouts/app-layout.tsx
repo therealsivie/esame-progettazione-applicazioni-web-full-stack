@@ -30,6 +30,9 @@ export function AppLayout() {
           <button onClick={() => navigate('/books/new')}>Nuovo libro</button>
           <button onClick={() => navigate('/authors')}>Autori</button>
           <button onClick={() => navigate('/categories')}>Categorie</button>
+          {/* Voce visibile a tutti gli utenti autenticati, come le altre.
+              In futuro si potrebbe condizionare a user?.role === 'ADMIN'. */}
+          <button onClick={() => navigate('/users')}>Utenti</button>
           
           <div className={styles.userSection}>
             <button

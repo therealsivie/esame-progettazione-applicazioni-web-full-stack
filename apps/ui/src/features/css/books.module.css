@@ -182,6 +182,12 @@
   background: #dc2626;
 }
 
+.secondaryButton:disabled,
+.dangerButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 /* ===== Info utente loggato ===== */
 
 .userSection {

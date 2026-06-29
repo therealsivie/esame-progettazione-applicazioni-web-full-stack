@@ -4,6 +4,7 @@ import { ApiTags, ApiBody, ApiQuery, ApiBearerAuth } from '@nestjs/swagger';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { UserRole } from './dto/user-role.enum';
+import { UserListItem } from './interfaces/user-list-item.interface';
 import { CurrentUser, JwtAuthGuard, Roles, RolesGuard } from '@server/security';
 
 @ApiTags('Users APIs')
@@ -16,7 +17,7 @@ export class ServerUsersController {
     @Roles(UserRole.ADMIN)
     @ApiBearerAuth()
     @ApiQuery({ name: 'role', required: false, enum: UserRole })
-    getUsers(@Query('role', new ParseEnumPipe(UserRole, {optional: true})) role?: UserRole) {
+    getUsers(@Query('role', new ParseEnumPipe(UserRole, {optional: true})) role?: UserRole): Promise<UserListItem[]> {
         return this.serverUsersService.getUsers(role);
     }
 
@@ -81,7 +82,10 @@ export class ServerUsersController {
     @UseGuards(JwtAuthGuard,RolesGuard)
     @Roles(UserRole.ADMIN)
     @ApiBearerAuth()
-    removeUser(@Param('id', ParseIntPipe) id: number) {
-        return this.serverUsersService.removeUser(id);    
+    removeUser(
+        @Param('id', ParseIntPipe) id: number,
+        @CurrentUser() currentUser: { id: number },
+    ) {
+        return this.serverUsersService.removeUser(id, currentUser.id);
     }
 }
