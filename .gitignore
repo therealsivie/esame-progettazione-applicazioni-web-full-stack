@@ -46,3 +46,6 @@ Thumbs.db
 test-output
 
 vite.config.*.timestamp*
+# variabili d'ambiente locali: contengono credenziali
+.env
+.env.local
