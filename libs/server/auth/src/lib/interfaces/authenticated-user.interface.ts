@@ -1,9 +1,8 @@
-import { UserRole } from "@server/users";
+import { UserRole } from '@server/security';
 
 export interface AuthenticatedUser {
-    id: number;
-    email: string;
-    role: UserRole;
-    name: string;
+  id: number;
+  email: string;
+  role: UserRole;
+  name: string;
 }
-

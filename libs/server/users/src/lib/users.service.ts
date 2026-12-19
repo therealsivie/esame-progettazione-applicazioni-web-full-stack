@@ -1,86 +1,91 @@
-import { Injectable, NotFoundException, ConflictException, ForbiddenException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  ConflictException,
+  ForbiddenException,
+} from '@nestjs/common';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { UsersRepository } from './users.repository';
 import { UserEntity } from './user.entity';
-import { UserRole } from './dto/user-role.enum';
+import { UserRole } from '@server/security';
 import { UserListItem } from './interfaces/user-list-item.interface';
 import * as bcrypt from 'bcrypt';
 
 @Injectable()
 export class ServerUsersService {
+  // Injecting the repository
+  constructor(private readonly usersRepository: UsersRepository) {}
 
-    // Injecting the repository
-    constructor(private readonly usersRepository: UsersRepository){}
+  async findByEmail(email: string): Promise<UserEntity> {
+    const user = await this.usersRepository.findByEmail(email);
 
-    async findByEmail(email: string): Promise<UserEntity> {
-        const user = await this.usersRepository.findByEmail(email);
+    if (!user)
+      throw new NotFoundException('User with email ${email} not found');
 
-        if(!user) throw new NotFoundException("User with email ${email} not found");
+    return user;
+  }
 
-        return user;
+  async getOneUser(id: number): Promise<UserEntity> {
+    const user = await this.usersRepository.findById(id);
+
+    if (!user) throw new NotFoundException('User with id ${id} not found');
+
+    return user;
+  }
+
+  async getUsers(role?: UserRole): Promise<UserListItem[]> {
+    const users = await this.usersRepository.findAll(role);
+
+    if (role && users.length === 0) {
+      throw new NotFoundException(`No users found with role ${role}`);
     }
 
-    async getOneUser(id: number): Promise<UserEntity> {
-        const user = await this.usersRepository.findById(id);
+    return users.map((user) => ({
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      role: user.role,
+    }));
+  }
 
-        if(!user) throw new NotFoundException("User with id ${id} not found");
+  async create(dto: CreateUserDto): Promise<UserEntity> {
+    const existing = dto.email
+      ? await this.usersRepository.findByEmail(dto.email)
+      : null;
 
-        return user;
+    if (existing) {
+      throw new ConflictException('Email already in use');
     }
 
-    async getUsers(role?: UserRole): Promise<UserListItem[]> {
-        const users = await this.usersRepository.findAll(role);
+    const passwordHash = await bcrypt.hash(dto.password, 10);
+    return this.usersRepository.createOne(dto, passwordHash);
+  }
 
-        if (role && users.length === 0) {
-            throw new NotFoundException(`No users found with role ${role}`);
-        }
-
-        return users.map((user) => ({
-            id: user.id,
-            name: user.name,
-            email: user.email,
-            role: user.role,
-        }));
+  async update(id: number, dto: UpdateUserDto): Promise<UserEntity> {
+    if (dto.email) {
+      const existing = await this.usersRepository.findByEmail(dto.email);
+      if (existing && existing.id !== id) {
+        throw new ConflictException('Email already in use');
+      }
     }
 
-    async create(dto: CreateUserDto): Promise<UserEntity> {
-        const existing = dto.email
-            ? await this.usersRepository.findByEmail(dto.email)
-            : null;
-
-        if (existing) {
-            throw new ConflictException('Email already in use');
-        }
-
-        const passwordHash = await bcrypt.hash(dto.password,10);
-        return this.usersRepository.createOne(dto,passwordHash);
+    const updated = await this.usersRepository.updateOne(id, dto);
+    if (!updated) {
+      throw new NotFoundException(`User with id ${id} not found`);
     }
 
-    async update(id: number, dto: UpdateUserDto): Promise<UserEntity> {
-        if (dto.email) {
-            const existing = await this.usersRepository.findByEmail(dto.email);
-            if (existing && existing.id !== id) {
-                throw new ConflictException('Email already in use');
-            }
-        }
+    return updated;
+  }
 
-        const updated = await this.usersRepository.updateOne(id, dto);
-        if (!updated) {
-            throw new NotFoundException(`User with id ${id} not found`);
-        }
-
-        return updated;
+  async removeUser(id: number, currentUserId: number): Promise<void> {
+    if (id === currentUserId) {
+      throw new ForbiddenException('You cannot delete your own account');
     }
 
-    async removeUser(id: number, currentUserId: number): Promise<void> {
-        if (id === currentUserId) {
-            throw new ForbiddenException('You cannot delete your own account');
-        }
-
-        const deleted = await this.usersRepository.deleteOne(id);
-        if (!deleted) {
-            throw new NotFoundException(`User with id ${id} not found`);
-        }
+    const deleted = await this.usersRepository.deleteOne(id);
+    if (!deleted) {
+      throw new NotFoundException(`User with id ${id} not found`);
     }
+  }
 }

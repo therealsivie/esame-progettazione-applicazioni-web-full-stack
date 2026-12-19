@@ -1,4 +1,4 @@
-import { UserRole } from '../dto/user-role.enum';
+import { UserRole } from '@server/security';
 
 export interface UserListItem {
   id: number;
