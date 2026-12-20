@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import clsx from 'clsx';
 import book_styles from '../css/books.module.css';
 import { UserListItem } from '@server/users';
@@ -11,8 +10,6 @@ export function UsersPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [currentUserId, setCurrentUserId] = useState<number | null>(null);
-
-  const navigate = useNavigate();
 
   useEffect(() => {
     fetchUsers()
@@ -26,9 +23,7 @@ export function UsersPage() {
   }, []);
 
   async function handleDelete(id: number) {
-    const confirmed = window.confirm(
-      'Vuoi davvero cancellare questo utente?'
-    );
+    const confirmed = window.confirm('Vuoi davvero cancellare questo utente?');
 
     if (!confirmed) return;
 
@@ -73,11 +68,7 @@ export function UsersPage() {
         {/*
           Il pulsante "Nuovo utente" è predisposto ma disabilitato.
         */}
-        <button
-          className={book_styles.button}
-          disabled
-          title="Crea utente"
-        >
+        <button className={book_styles.button} disabled title="Crea utente">
           Nuovo utente
         </button>
 
@@ -119,7 +110,11 @@ export function UsersPage() {
                         className={book_styles.dangerButton}
                         onClick={() => handleDelete(user.id)}
                         disabled={user.id === currentUserId}
-                        title={user.id === currentUserId ? 'Non puoi eliminare il tuo stesso account' : undefined}
+                        title={
+                          user.id === currentUserId
+                            ? 'Non puoi eliminare il tuo stesso account'
+                            : undefined
+                        }
                       >
                         Elimina
                       </button>
