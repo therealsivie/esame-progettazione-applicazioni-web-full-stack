@@ -2,9 +2,9 @@ import { useEffect, useState } from 'react';
 import { Outlet, useNavigate } from 'react-router-dom';
 import { fetchCurrentUser } from '../auth/auth.api';
 import styles from '../css/books.module.css';
-import { IoIosLogOut } from "react-icons/io";
-import { FaUser } from "react-icons/fa";
-import { IoMdArrowDropdown } from "react-icons/io";
+import { IoIosLogOut } from 'react-icons/io';
+import { FaUser } from 'react-icons/fa';
+import { IoMdArrowDropdown } from 'react-icons/io';
 
 export function AppLayout() {
   const navigate = useNavigate();
@@ -33,13 +33,13 @@ export function AppLayout() {
           {/* Voce visibile a tutti gli utenti autenticati, come le altre.
               In futuro si potrebbe condizionare a user?.role === 'ADMIN'. */}
           <button onClick={() => navigate('/users')}>Utenti</button>
-          
+
           <div className={styles.userSection}>
             <button
               className={styles.userButton}
               onClick={() => setMenuOpen((prev) => !prev)}
             >
-              <FaUser/>
+              <FaUser />
 
               <span className={styles.userName}>
                 {user?.firstName && user?.lastName

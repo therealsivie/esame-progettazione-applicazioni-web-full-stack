@@ -29,7 +29,8 @@ Lo script esegue in sequenza:
 6. **Esegue il seed del database** – crea la tabella `users` e inserisce due utenti di test se non esistono già:
 
    | Email          | Ruolo | Password       |
-   |----------------|-------|----------------|
+   | -------------- | ----- | -------------- |
    | user@test.com  | USER  | user@test.com  |
    | admin@test.com | ADMIN | admin@test.com |
+
 7. **Avvia API e UI in parallelo** – NestJS su `localhost:3333` e Angular su `localhost:4200`; `Ctrl+C` li ferma entrambi
